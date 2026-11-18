@@ -1,7 +1,7 @@
 require('dotenv').config();
 const http = require('http');
 const app = require('./src/app');
-const { connectDB } = require('./src/config/db');
+const { connectDB, registerGracefulShutdown } = require('./src/config/db');
 const { initSocketServer } = require('./src/sockets/chatSocket');
 
 const PORT = process.env.PORT || 5000;
@@ -13,6 +13,7 @@ if (require.main === module) {
     server.listen(PORT, () => {
       console.log(`[server] listening on http://localhost:${PORT}`);
     });
+    registerGracefulShutdown(server);
   });
 }
 

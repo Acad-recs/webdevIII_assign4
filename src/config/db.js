@@ -20,4 +20,24 @@ const disconnectDB = async () => {
   }
 };
 
-module.exports = { connectDB, disconnectDB };
+// Graceful shutdown handler
+const registerGracefulShutdown = (server) => {
+  const shutdown = async (signal) => {
+    console.log(`\n[server] Received ${signal}. Starting graceful shutdown...`);
+    if (server) {
+      server.close(async () => {
+        console.log('[server] HTTP & Socket.IO server closed');
+        await disconnectDB();
+        process.exit(0);
+      });
+    } else {
+      await disconnectDB();
+      process.exit(0);
+    }
+  };
+
+  process.on('SIGINT', () => shutdown('SIGINT'));
+  process.on('SIGTERM', () => shutdown('SIGTERM'));
+};
+
+module.exports = { connectDB, disconnectDB, registerGracefulShutdown };
