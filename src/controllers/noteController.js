@@ -69,4 +69,62 @@ const getNoteById = async (req, res) => {
   }
 };
 
-module.exports = { createNote, getNotes, getNoteById };
+// @desc    Update a note by ID
+// @route   PUT /api/notes/:id
+// @access  Protected
+const updateNote = async (req, res) => {
+  try {
+    const { title, content } = req.body;
+    const note = await Note.findById(req.params.id);
+
+    if (!note) {
+      return res.status(404).json({ message: 'Note not found' });
+    }
+
+    // Check ownership
+    if (note.owner.toString() !== req.user.id && req.user.role !== 'admin') {
+      return res.status(403).json({ message: 'Access denied: You do not own this note' });
+    }
+
+    if (title !== undefined) note.title = title;
+    if (content !== undefined) note.content = content;
+
+    const updatedNote = await note.save();
+
+    return res.status(200).json({
+      message: 'Note updated successfully',
+      note: updatedNote
+    });
+  } catch (error) {
+    return res.status(500).json({ message: error.message });
+  }
+};
+
+// @desc    Delete a note by ID
+// @route   DELETE /api/notes/:id
+// @access  Protected
+const deleteNote = async (req, res) => {
+  try {
+    const note = await Note.findById(req.params.id);
+
+    if (!note) {
+      return res.status(404).json({ message: 'Note not found' });
+    }
+
+    // Check ownership
+    if (note.owner.toString() !== req.user.id && req.user.role !== 'admin') {
+      return res.status(403).json({ message: 'Access denied: You do not own this note' });
+    }
+
+    await Note.findByIdAndDelete(req.params.id);
+
+    return res.status(200).json({
+      message: 'Note deleted successfully',
+      id: req.params.id
+    });
+  } catch (error) {
+    return res.status(500).json({ message: error.message });
+  }
+};
+
+module.exports = { createNote, getNotes, getNoteById, updateNote, deleteNote };
