@@ -46,6 +46,25 @@ const initSocketServer = (httpServer) => {
       socket.emit('room_left', { room: roomName, message: `Left room ${roomName}` });
     });
 
+    // Real-time message handling
+    socket.on('send_message', (data) => {
+      const room = data.room || 'general';
+      const sender = data.sender || socket.user?.username || 'Anonymous';
+      const message = data.message || '';
+      const timestamp = new Date().toISOString();
+
+      // Log matching Fig 3 format: [room] sender: message
+      console.log(`[${room}] ${sender}: ${message}`);
+
+      // Broadcast to all clients in the room including sender or via io.to
+      io.to(room).emit('receive_message', {
+        room,
+        sender,
+        message,
+        timestamp
+      });
+    });
+
     socket.on('disconnect', () => {
       console.log(`User disconnected: ${socket.id}`);
     });
