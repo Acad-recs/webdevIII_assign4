@@ -1,4 +1,5 @@
 const Note = require('../models/Note');
+const appEvents = require('../events/appEvents');
 
 // @desc    Create a new note
 // @route   POST /api/notes
@@ -18,6 +19,13 @@ const createNote = async (req, res) => {
     });
 
     const savedNote = await note.save();
+
+    // Emit event
+    appEvents.emit('note:created', {
+      id: savedNote._id.toString(),
+      title: savedNote.title,
+      owner: savedNote.owner.toString()
+    });
 
     return res.status(201).json({
       _id: savedNote._id.toString(),
@@ -102,6 +110,11 @@ const deleteNote = async (req, res) => {
     }
 
     await Note.findByIdAndDelete(req.params.id);
+
+    appEvents.emit('note:deleted', {
+      id: req.params.id,
+      userId: req.user.id
+    });
 
     return res.status(200).json({
       message: 'Note deleted successfully',
