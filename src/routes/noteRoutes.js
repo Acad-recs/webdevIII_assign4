@@ -1,6 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const authMiddleware = require('../middleware/auth');
+const checkNoteOwnership = require('../middleware/checkNoteOwnership');
 const {
   createNote,
   getNotes,
@@ -14,8 +15,8 @@ router.use(authMiddleware);
 
 router.post('/', createNote);
 router.get('/', getNotes);
-router.get('/:id', getNoteById);
-router.put('/:id', updateNote);
-router.delete('/:id', deleteNote);
+router.get('/:id', checkNoteOwnership, getNoteById);
+router.put('/:id', checkNoteOwnership, updateNote);
+router.delete('/:id', checkNoteOwnership, deleteNote);
 
 module.exports = router;

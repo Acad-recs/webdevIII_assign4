@@ -52,15 +52,10 @@ const getNotes = async (req, res) => {
 // @access  Protected
 const getNoteById = async (req, res) => {
   try {
-    const note = await Note.findById(req.params.id);
+    const note = req.note || await Note.findById(req.params.id);
 
     if (!note) {
       return res.status(404).json({ message: 'Note not found' });
-    }
-
-    // Check ownership or admin
-    if (note.owner.toString() !== req.user.id && req.user.role !== 'admin') {
-      return res.status(403).json({ message: 'Access denied: You do not own this note' });
     }
 
     return res.status(200).json(note);
@@ -75,15 +70,10 @@ const getNoteById = async (req, res) => {
 const updateNote = async (req, res) => {
   try {
     const { title, content } = req.body;
-    const note = await Note.findById(req.params.id);
+    const note = req.note || await Note.findById(req.params.id);
 
     if (!note) {
       return res.status(404).json({ message: 'Note not found' });
-    }
-
-    // Check ownership
-    if (note.owner.toString() !== req.user.id && req.user.role !== 'admin') {
-      return res.status(403).json({ message: 'Access denied: You do not own this note' });
     }
 
     if (title !== undefined) note.title = title;
@@ -105,15 +95,10 @@ const updateNote = async (req, res) => {
 // @access  Protected
 const deleteNote = async (req, res) => {
   try {
-    const note = await Note.findById(req.params.id);
+    const note = req.note || await Note.findById(req.params.id);
 
     if (!note) {
       return res.status(404).json({ message: 'Note not found' });
-    }
-
-    // Check ownership
-    if (note.owner.toString() !== req.user.id && req.user.role !== 'admin') {
-      return res.status(403).json({ message: 'Access denied: You do not own this note' });
     }
 
     await Note.findByIdAndDelete(req.params.id);
