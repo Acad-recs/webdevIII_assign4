@@ -97,8 +97,8 @@ The **SecureConnect** platform fulfills all requirements specified in Lab 4:
 
 ### 2. Installation
 ```bash
-git clone https://github.com/anveshna25/WebDevIII_Capstone.git
-cd WebDevIII_Capstone
+git clone https://github.com/anveshna25/webdevIII_assign4
+cd webdevIII_assign4
 npm install
 ```
 
